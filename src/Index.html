@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ระบบจัดการรับสินค้า | GR Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --n9:#0A1428;--n8:#111C3E;--n7:#152350;--n6:#1B2B5E;--n5:#2A3F7E;--n3:#6B82B8;
+  --g6:#8A6E20;--g5:#C9A84C;--g4:#DFC06A;--g1:#FBF5E6;
+  --w:#FFFFFF;--gray:#F8F9FC;--gb:#E0E4EF;--gm:#9DA8C5;--gd:#5A6483;
+  --ok:#22863A;--okb:#E6F4EA;--err:#C0392B;--errb:#FDECEA;--warn:#B45309;--warnb:#FEF3C7;
+  --sw:240px;--sh:64px;--r:10px;--rs:6px;
+  --sh2:0 2px 12px rgba(27,43,94,.10);--shl:0 8px 32px rgba(27,43,94,.18);--tr:.2s ease;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Sarabun',sans-serif;font-size:15px;color:#1A1A2E;background:var(--gray)}
+button{cursor:pointer;font-family:inherit}input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:var(--n3);border-radius:99px}
+
+/* LOGIN */
+#lp{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--n8) 0%,var(--n6) 55%,var(--n5) 100%);position:relative;overflow:hidden}
+#lp::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 25% 20%,rgba(201,168,76,.20) 0%,transparent 55%),
+             radial-gradient(ellipse at 80% 80%,rgba(201,168,76,.10) 0%,transparent 50%)}
+.lcard{background:var(--w);border-radius:20px;padding:46px 42px;width:420px;max-width:95vw;
+  box-shadow:0 24px 64px rgba(0,0,0,.38);position:relative;z-index:1}
+.llogo{text-align:center;margin-bottom:30px}
+.licon{width:70px;height:70px;background:var(--n6);border-radius:16px;display:inline-flex;
+  align-items:center;justify-content:center;margin-bottom:14px;box-shadow:0 8px 24px rgba(27,43,94,.4)}
+.licon svg{width:38px;height:38px;fill:var(--g5)}
+.ltitle{font-size:22px;font-weight:800;color:var(--n7)}
+.lsub{font-size:12px;color:var(--gd);margin-top:4px}
+.llabel{display:block;font-size:13px;font-weight:600;color:var(--n7);margin:16px 0 5px}
+.linput{width:100%;padding:12px 16px;border:1.5px solid var(--gb);border-radius:var(--rs);
+  font-size:15px;outline:none;transition:border-color var(--tr),box-shadow var(--tr)}
+.linput:focus{border-color:var(--n5);box-shadow:0 0 0 3px rgba(42,63,126,.12)}
+.lbtn{width:100%;margin-top:24px;padding:14px;background:linear-gradient(135deg,var(--n6),var(--n5));
+  color:#fff;border:none;border-radius:var(--rs);font-size:16px;font-weight:700;
+  transition:transform var(--tr),box-shadow var(--tr)}
+.lbtn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(27,43,94,.35)}
+.lerr{background:var(--errb);color:var(--err);border-radius:var(--rs);padding:10px 14px;
+  font-size:13px;margin-top:12px;display:none}
+.lhint{margin-top:18px;padding:12px 14px;background:var(--g1);border-radius:var(--rs);border:1px solid var(--g4)}
+.lhint p{font-size:12px;color:var(--g6);line-height:1.9}
+
+/* APP SHELL */
+#ap{display:none;height:100vh;overflow:hidden}
+.sb{position:fixed;left:0;top:0;bottom:0;width:var(--sw);
+  background:linear-gradient(180deg,var(--n8) 0%,var(--n9) 100%);
+  display:flex;flex-direction:column;z-index:100;box-shadow:3px 0 16px rgba(0,0,0,.25)}
+.sb-brand{padding:18px 20px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-bname{font-size:15px;font-weight:700;color:var(--w)}
+.sb-bsub{font-size:10px;color:var(--g4);margin-top:2px;font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+.sb-user{padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.sb-av{width:36px;height:36px;border-radius:50%;background:var(--g5);display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:14px;color:var(--n8);flex-shrink:0}
+.sb-uname{font-size:13px;font-weight:600;color:var(--w);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-urole{font-size:11px;color:var(--n3);margin-top:1px}
+.sb-nav{flex:1;overflow-y:auto;padding:8px 0}
+.ns{padding:8px 20px 3px;font-size:10px;font-weight:700;color:var(--n5);text-transform:uppercase;letter-spacing:1px}
+.ni{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;
+  color:var(--n3);font-size:14px;font-weight:500;transition:all var(--tr);border-left:3px solid transparent}
+.ni:hover{color:var(--w);background:rgba(255,255,255,.06)}
+.ni.active{color:var(--g4);background:rgba(201,168,76,.10);border-left-color:var(--g5);font-weight:600}
+.ni svg{width:17px;height:17px;flex-shrink:0;opacity:.75}
+.ni.active svg{opacity:1}
+.sb-lo{padding:12px 20px;border-top:1px solid rgba(255,255,255,.08)}
+.blout{display:flex;align-items:center;gap:8px;width:100%;padding:9px 14px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);
+  border-radius:var(--rs);color:var(--gm);font-size:13px;font-weight:500;transition:all var(--tr)}
+.blout:hover{background:rgba(192,57,43,.2);color:#ff8a80;border-color:rgba(192,57,43,.4)}
+.blout svg{width:16px;height:16px}
+
+.ma{margin-left:var(--sw);height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.tb{height:var(--sh);background:var(--w);border-bottom:1px solid var(--gb);
+  display:flex;align-items:center;padding:0 26px;gap:14px;flex-shrink:0;
+  position:sticky;top:0;z-index:50;box-shadow:0 1px 8px rgba(27,43,94,.06)}
+.tb-title{font-size:19px;font-weight:700;color:var(--n7);flex:1}
+.tb-date{font-size:12px;color:var(--gd);background:var(--gray);border:1px solid var(--gb);
+  padding:6px 13px;border-radius:20px}
+.content{flex:1;padding:22px 26px}
+
+/* CARDS */
+.card{background:var(--w);border-radius:var(--r);box-shadow:var(--sh2);border:1px solid var(--gb);overflow:hidden}
+.ch{padding:16px 20px 12px;border-bottom:1px solid #F0F2F8;display:flex;align-items:center;justify-content:space-between}
+.ct{font-size:15px;font-weight:700;color:var(--n7)}
+.cb{padding:20px}
+
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.sc{background:var(--w);border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh2);border:1px solid var(--gb);
+  display:flex;align-items:center;gap:14px;transition:transform var(--tr)}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--shl)}
+.si{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.si svg{width:24px;height:24px}
+.sl{font-size:12px;color:var(--gd);font-weight:500}
+.sv{font-size:26px;font-weight:800;color:var(--n7);line-height:1}
+.ss{font-size:11px;color:var(--gm);margin-top:2px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--rs);
+  font-size:14px;font-weight:600;border:1.5px solid transparent;transition:all var(--tr);white-space:nowrap}
+.btn svg{width:14px;height:14px;flex-shrink:0}
+.btn-p{background:var(--n6);color:#fff;border-color:var(--n6)}.btn-p:hover{background:var(--n5)}
+.btn-g{background:var(--g5);color:var(--n9);border-color:var(--g5)}.btn-g:hover{background:var(--g4)}
+.btn-o{background:transparent;color:var(--n6);border-color:var(--gb)}.btn-o:hover{background:var(--gray)}
+.btn-d{background:var(--err);color:#fff;border-color:var(--err)}.btn-d:hover{background:#a93226}
+.btn-sm{padding:6px 12px;font-size:13px}.btn-xs{padding:4px 9px;font-size:12px}
+
+/* FORMS */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.ff{grid-column:1/-1}
+.fgrp{display:flex;flex-direction:column;gap:4px}
+.flabel{font-size:13px;font-weight:600;color:var(--n7)}
+.flabel.req::after{content:'*';color:var(--err);margin-left:3px}
+.fc{padding:10px 13px;border:1.5px solid var(--gb);border-radius:var(--rs);font-size:14px;
+  outline:none;width:100%;transition:border-color var(--tr),box-shadow var(--tr)}
+.fc:focus{border-color:var(--n5);box-shadow:0 0 0 3px rgba(42,63,126,.10)}
+.fc[readonly]{background:var(--gray);color:var(--gd)}
+textarea.fc{resize:vertical;min-height:76px}
+select.fc{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B82B8' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+
+/* TABLES */
+.tw{overflow-x:auto;border-radius:var(--r);border:1px solid var(--gb)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--n6);color:#fff;padding:11px 13px;text-align:left;font-weight:600;font-size:13px;white-space:nowrap}
+td{padding:10px 13px;border-bottom:1px solid #F0F2F8;color:var(--n8);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--gray)}
+.tc{text-align:center}.tr{text-align:right}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600;gap:4px}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.7}
+.bs{background:var(--okb);color:var(--ok)}
+.bw{background:var(--warnb);color:var(--warn)}
+.bd{background:var(--errb);color:var(--err)}
+.bn{background:rgba(27,43,94,.10);color:var(--n6)}
+.bg{background:var(--g1);color:var(--g6)}
+
+/* CALENDAR */
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cdow{text-align:center;font-size:11px;font-weight:700;color:var(--gd);padding:7px 3px}
+.cc{min-height:88px;background:var(--w);border-radius:var(--rs);border:1px solid var(--gb);
+  padding:5px;cursor:pointer;transition:all var(--tr)}
+.cc:hover{border-color:var(--n5);box-shadow:0 2px 8px rgba(27,43,94,.12)}
+.cc.om{opacity:.4;cursor:default}.cc.om:hover{border-color:var(--gb);box-shadow:none}
+.cc.today{border-color:var(--g5);background:var(--g1)}
+.cc.sun,.cc.hol{background:#fff5f5;border-color:#ffcdd2;cursor:default}
+.cc.sun:hover,.cc.hol:hover{border-color:#ffcdd2;box-shadow:none}
+.cd{font-size:13px;font-weight:700;color:var(--n7);margin-bottom:3px}
+.cc.sun .cd,.cc.hol .cd{color:var(--err)}
+.cap{font-size:10px;padding:2px 4px;border-radius:3px;background:var(--n6);color:#fff;
+  margin-bottom:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500;cursor:pointer}
+.cap.done{background:var(--ok)}.cap.can{background:var(--gm)}
+.chol{font-size:9px;color:var(--err);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* TIMESLOTS */
+.sg2{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:10px}
+.slot{padding:9px 5px;border-radius:var(--rs);border:2px solid var(--gb);text-align:center;
+  font-size:13px;font-weight:600;cursor:pointer;transition:all var(--tr);background:var(--w);color:var(--n7)}
+.slot:hover:not(.st){border-color:var(--n5);background:var(--gray)}
+.st{background:var(--gray);color:var(--gm);cursor:not-allowed;border-color:var(--gb)}
+.ss2{background:var(--n6);color:#fff;border-color:var(--n6)}
+.slot-sub{font-size:9px;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* PO ITEMS */
+.poi{display:flex;align-items:flex-start;gap:9px;padding:11px 13px;border:1.5px solid var(--gb);
+  border-radius:var(--rs);cursor:pointer;transition:all var(--tr)}
+.poi:hover{border-color:var(--n5);background:var(--gray)}
+.poi.sel{border-color:var(--n6);background:rgba(27,43,94,.04)}
+.poi input{width:15px;height:15px;accent-color:var(--n6);flex-shrink:0;margin-top:2px}
+
+/* MODAL */
+.mov{position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:1000;
+  display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(3px)}
+.mo{background:var(--w);border-radius:16px;width:100%;max-width:580px;max-height:90vh;
+  overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.35);animation:su .22s ease}
+.mo-lg{max-width:740px}
+.moh{padding:18px 22px 14px;border-bottom:1px solid #F0F2F8;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;background:var(--w);z-index:1}
+.mot{font-size:17px;font-weight:700;color:var(--n7)}
+.moc{width:28px;height:28px;border:none;background:#F0F2F8;border-radius:50%;
+  color:var(--gd);font-size:15px;cursor:pointer;transition:all var(--tr)}
+.moc:hover{background:var(--errb);color:var(--err)}
+.mob{padding:20px 22px}
+.mof{padding:14px 22px;border-top:1px solid #F0F2F8;display:flex;justify-content:flex-end;
+  gap:9px;position:sticky;bottom:0;background:var(--w)}
+@keyframes su{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* MISC */
+.alert{padding:11px 15px;border-radius:var(--rs);font-size:13px;margin-bottom:13px;display:flex;align-items:flex-start;gap:7px}
+.ai{background:rgba(27,43,94,.06);color:var(--n6);border:1px solid rgba(27,43,94,.15)}
+.as{background:var(--okb);color:var(--ok);border:1px solid rgba(34,134,58,.2)}
+.ae{background:var(--errb);color:var(--err);border:1px solid rgba(192,57,43,.2)}
+.aw{background:var(--warnb);color:var(--warn);border:1px solid rgba(180,83,9,.2)}
+#toast{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:7px}
+.ti{padding:12px 16px;border-radius:var(--r);font-size:14px;font-weight:500;min-width:240px;
+  display:flex;align-items:center;gap:9px;box-shadow:var(--shl);animation:su .3s ease}
+.ts{background:var(--ok);color:#fff}.te{background:var(--err);color:#fff}.tin{background:var(--n7);color:#fff}
+.spin{width:34px;height:34px;border:3px solid var(--gb);border-top-color:var(--n5);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ld{display:flex;align-items:center;justify-content:center;padding:56px;flex-direction:column;gap:14px;color:var(--gm)}
+.es{padding:56px;text-align:center;color:var(--gm)}
+.es svg{width:52px;height:52px;margin-bottom:14px;opacity:.35}
+.es h3{font-size:15px;font-weight:600;color:var(--gd);margin-bottom:5px}
+.es p{font-size:13px}
+.stitle{font-size:18px;font-weight:700;color:var(--n7);margin-bottom:14px}
+.divider{border:none;border-top:1px solid #F0F2F8;margin:16px 0}
+.gold{color:var(--g6);font-weight:700}
+.hbox{background:var(--g1);border:1px solid var(--g4);border-radius:var(--rs);padding:13px 15px}
+.ir{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #F0F2F8;font-size:13px}
+.ir:last-child{border-bottom:none}
+.il{color:var(--gd);min-width:150px;font-size:12px}
+.iv{color:var(--n8);font-weight:500}
+.chip-grid{display:flex;flex-wrap:wrap;gap:5px;max-height:190px;overflow-y:auto}
+.chip{padding:4px 11px;border-radius:20px;border:1.5px solid var(--gb);font-size:12px;
+  cursor:pointer;transition:all var(--tr);background:var(--w)}
+.chip:hover{border-color:var(--n5)}
+.chip.added{border-color:var(--ok);background:var(--okb);color:var(--ok);cursor:default}
+.mb14{margin-bottom:14px}.mb20{margin-bottom:20px}
+.flex{display:flex}.fac{align-items:center}.fjb{justify-content:space-between}.g8{gap:8px}.g12{gap:12px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="lp">
+  <div class="lcard">
+    <div class="llogo">
+      <div class="licon"><svg viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zm-9 9H7v-2h4v2zm6 0h-4v-2h4v2zm1-5H6V9h12v2z"/></svg></div>
+      <div class="ltitle">ระบบจัดการรับสินค้า</div>
+      <div class="lsub">GR Management System · FMCG Distribution</div>
+    </div>
+    <label class="llabel">ชื่อผู้ใช้ / รหัส Supplier</label>
+    <input class="linput" id="iu" type="text" placeholder="username หรือ รหัส Supplier" onkeydown="if(event.key==='Enter')doLogin()">
+    <label class="llabel">รหัสผ่าน</label>
+    <input class="linput" id="ip" type="password" placeholder="รหัสผ่าน" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="lbtn" onclick="doLogin()">เข้าสู่ระบบ</button>
+    <div class="lerr" id="le"></div>
+    <div class="lhint">
+      <p>👤 Admin: <b>admin</b> / admin1234</p>
+      <p>👷 GR Team: <b>gr01</b> / gr1234</p>
+      <p>🏪 Supplier: รหัส Supplier / รหัสผ่านที่ Admin กำหนด</p>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="ap">
+  <nav class="sb">
+    <div class="sb-brand"><div class="sb-bname">GR Management</div><div class="sb-bsub">FMCG Distribution</div></div>
+    <div class="sb-user">
+      <div class="sb-av" id="sbav">A</div>
+      <div><div class="sb-uname" id="sbn">-</div><div class="sb-urole" id="sbr">-</div></div>
+    </div>
+    <nav class="sb-nav" id="sbnav"></nav>
+    <div class="sb-lo">
+      <button class="blout" onclick="doLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>ออกจากระบบ
+      </button>
+    </div>
+  </nav>
+  <div class="ma">
+    <header class="tb">
+      <div class="tb-title" id="tbt">ระบบจัดการรับสินค้า</div>
+      <div class="tb-date" id="tbd"></div>
+    </header>
+    <div class="content" id="mc"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="modal-root"></div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────
+var S={token:null,role:null,name:null,code:null,view:null};
+var CAL={y:0,m:0,hols:[],appts:[]};
+var BOOK={step:1,pos:[],warehouse:'',warehouseName:'',date:'',slot:''};
+
+// Warehouse display map (code → province name shown to supplier)
+var WH_MAP={
+  'W1':'สมุทรสงคราม','W2':'สุพรรณบุรี','W3':'ราชบุรี','W4':'นครปฐม'
+};
+
+// ── UTILS ──────────────────────────────────────────────────────────────
+function $(i){return document.getElementById(i);}
+function srv(fn){
+  var args=Array.prototype.slice.call(arguments,1);
+  return new Promise(function(ok,err){
+    var r=google.script.run.withSuccessHandler(ok).withFailureHandler(err);
+    r[fn].apply(r,args);
+  });
+}
+function pad(n){return String(n).padStart(2,'0');}
+function fdt(s){
+  if(!s)return'-';
+  var d=String(s).includes('T')?new Date(s):new Date(s+'T00:00:00');
+  var M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  return d.getDate()+' '+M[d.getMonth()]+' '+(d.getFullYear()+543);
+}
+function fiso(d){var dd=d||new Date();return dd.getFullYear()+'-'+pad(dd.getMonth()+1)+'-'+pad(dd.getDate());}
+function fn2(n){return Number(n||0).toLocaleString('th-TH');}
+function thM(n){return['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'][n];}
+function now5(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes());}
+function nowFull(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());}
+
+function badge(s){
+  var m={
+    'รอนัดหมาย':'bw ⏳','นัดหมายแล้ว':'bn 📅','รับสินค้าแล้ว':'bs ✅',
+    'ยืนยัน':'bn ✔','ยกเลิก':'bd ✖'
+  };
+  var v=m[s]||'bn •';var p=v.split(' ');
+  return '<span class="badge '+p[0]+'">'+(p[1]||'')+'&nbsp;'+s+'</span>';
+}
+
+function toast(msg,t){
+  var el=document.createElement('div');
+  el.className='ti '+(t==='ok'?'ts':t==='err'?'te':'tin');
+  el.innerHTML=(t==='ok'?'✅':t==='err'?'❌':'ℹ️')+' <span>'+msg+'</span>';
+  $('toast').appendChild(el);
+  setTimeout(function(){el.remove();},4000);
+}
+
+function ld(el){(el||$('mc')).innerHTML='<div class="ld"><div class="spin"></div><span>กำลังโหลด...</span></div>';}
+
+function empty(title,sub){
+  return '<div class="es"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg><h3>'+title+'</h3><p>'+sub+'</p></div>';
+}
+
+function clk(){
+  var d=new Date();
+  var DW=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+  var M=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  $('tbd').textContent='วัน'+DW[d.getDay()]+'ที่ '+d.getDate()+' '+M[d.getMonth()]+' '+(d.getFullYear()+543)+' | '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+}
+
+// ── MODAL ──────────────────────────────────────────────────────────────
+function showModal(title,body,onOk,okLabel,cls){
+  var root=$('modal-root');
+  root.innerHTML='<div class="mov" onclick="if(event.target===this)closeModal()">'+
+    '<div class="mo '+(cls||'')+'" onclick="event.stopPropagation()">'+
+      '<div class="moh"><div class="mot">'+title+'</div><button class="moc" onclick="closeModal()">✕</button></div>'+
+      '<div class="mob">'+body+'</div>'+
+      (onOk?'<div class="mof"><button class="btn btn-o" onclick="closeModal()">ยกเลิก</button>'+
+        '<button class="btn btn-g" onclick="_mok()">'+( okLabel||'ยืนยัน')+'</button></div>':'<div class="mof"><button class="btn btn-o" onclick="closeModal()">ปิด</button></div>')+
+    '</div></div>';
+  window._mok=onOk||function(){};
+}
+function closeModal(){$('modal-root').innerHTML='';}
+
+// ── AUTH ──────────────────────────────────────────────────────────────
+function doLogin(){
+  var u=$('iu').value.trim(),p=$('ip').value;
+  if(!u||!p){showErr('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');return;}
+  $('le').style.display='none';
+  srv('login',u,p).then(function(r){
+    if(r.success){
+      S={token:r.token,role:r.role,name:r.name,code:r.code||null};
+      $('lp').style.display='none';
+      $('ap').style.display='flex';
+      initApp();
+    }else showErr(r.message||'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+  }).catch(function(e){showErr('เกิดข้อผิดพลาด: '+e);});
+}
+function showErr(m){var e=$('le');e.textContent=m;e.style.display='block';}
+
+function doLogout(){
+  if(!confirm('ต้องการออกจากระบบ?'))return;
+  srv('logout',S.token).catch(function(){});
+  $('ap').style.display='none';$('lp').style.display='flex';$('ip').value='';
+}
+
+// ── ICONS (inline SVG strings) ─────────────────────────────────────────
+var IC={
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+  truck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 1 0 4.93 19.07 10 10 0 0 0 19.07 4.93z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
+  po:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+  sup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  gr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>'
+};
+
+// ── NAV ────────────────────────────────────────────────────────────────
+function initApp(){
+  var RL={admin:'ผู้ดูแลระบบ',gr:'ทีม GR',supplier:'Supplier'};
+  $('sbav').textContent=(S.name||'?').charAt(0);
+  $('sbn').textContent=S.name;
+  $('sbr').textContent=RL[S.role]||S.role;
+  buildNav();
+  setInterval(clk,1000);clk();
+  if(S.role==='supplier')go('s-dash');
+  else if(S.role==='gr')go('gr-cal');
+  else go('a-dash');
+}
+
+function navItems(){
+  if(S.role==='supplier')return[
+    {sec:'เมนูหลัก'},{v:'s-dash',l:'ภาพรวม',i:IC.home},
+    {v:'s-po',l:'รายการ PO',i:IC.po},{v:'s-book',l:'นัดหมายส่งสินค้า',i:IC.book},
+    {v:'s-appt',l:'การนัดหมายของฉัน',i:IC.cal}];
+  if(S.role==='gr')return[
+    {sec:'ทีม GR'},{v:'gr-cal',l:'ปฏิทินรับสินค้า',i:IC.cal},
+    {v:'gr-list',l:'รายการนัดหมาย',i:IC.list},{v:'gr-rec',l:'บันทึก GR',i:IC.gr}];
+  return[
+    {sec:'ภาพรวม'},{v:'a-dash',l:'แดชบอร์ด',i:IC.home},
+    {sec:'จัดการข้อมูล'},{v:'a-po',l:'สร้าง PO',i:IC.po},
+    {v:'a-sup',l:'จัดการ Supplier',i:IC.sup},{v:'a-user',l:'จัดการผู้ใช้',i:IC.user},
+    {sec:'ตั้งค่าระบบ'},{v:'a-hol',l:'วันหยุด',i:IC.cal},
+    {v:'a-pal',l:'ราคาพาเลท',i:IC.truck},{v:'a-col',l:'คอลัมน์เพิ่มเติม',i:IC.gear},
+    {sec:'ปฏิทิน & GR'},{v:'gr-cal',l:'ปฏิทินรับสินค้า',i:IC.cal},
+    {v:'gr-list',l:'รายการนัดหมาย',i:IC.list},{v:'gr-rec',l:'บันทึก GR',i:IC.gr}];
+}
+
+function buildNav(){
+  var nav=$('sbnav');nav.innerHTML='';
+  navItems().forEach(function(it){
+    if(it.sec){nav.innerHTML+='<div class="ns">'+it.sec+'</div>';return;}
+    var el=document.createElement('div');
+    el.className='ni';el.dataset.v=it.v;
+    el.innerHTML=it.i+'<span>'+it.l+'</span>';
+    el.onclick=function(){go(it.v);};
+    nav.appendChild(el);
+  });
+}
+
+var VTITLES={
+  's-dash':'ภาพรวม','s-po':'รายการ PO','s-book':'นัดหมายส่งสินค้า','s-appt':'การนัดหมายของฉัน',
+  'gr-cal':'ปฏิทินรับสินค้า','gr-list':'รายการนัดหมาย','gr-rec':'บันทึก GR',
+  'a-dash':'แดชบอร์ด','a-po':'สร้าง PO','a-sup':'จัดการ Supplier','a-user':'จัดการผู้ใช้',
+  'a-hol':'จัดการวันหยุด','a-pal':'ราคาพาเลท','a-col':'คอลัมน์เพิ่มเติม'
+};
+
+function go(v){
+  S.view=v;
+  document.querySelectorAll('.ni').forEach(function(el){el.classList.toggle('active',el.dataset.v===v);});
+  $('tbt').textContent=VTITLES[v]||'';
+  var mc=$('mc');ld(mc);
+  if(V[v])V[v](mc);else mc.innerHTML='<p>ไม่พบหน้านี้</p>';
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// VIEWS
+// ══════════════════════════════════════════════════════════════════════
+var V={};
+
+/* ─── SUPPLIER DASHBOARD ─────────────────────────────────────── */
+V['s-dash']=function(el){
+  el.innerHTML='<div class="stitle">ยินดีต้อนรับ, '+S.name+'</div><div id="sd"><div class="ld"><div class="spin"></div></div></div>';
+  srv('getPOs',S.token).then(function(r){
+    var ps=r.data||[];
+    var w=ps.filter(function(p){return p.Status==='รอนัดหมาย';}).length;
+    var b=ps.filter(function(p){return p.Status==='นัดหมายแล้ว';}).length;
+    var d=ps.filter(function(p){return p.Status==='รับสินค้าแล้ว';}).length;
+    $('sd').innerHTML=
+      '<div class="sg">'+
+        scard('#EEF0FA','var(--n6)',IC.po,'PO ทั้งหมด',ps.length,'')+
+        scard('var(--warnb)','var(--warn)',IC.book,'รอนัดหมาย',w,'รายการ')+
+        scard('rgba(27,43,94,.08)','var(--n6)',IC.cal,'นัดหมายแล้ว',b,'รายการ')+
+        scard('var(--okb)','var(--ok)',IC.check,'รับสินค้าแล้ว',d,'รายการ')+
+      '</div>'+
+      '<div class="alert ai">📋 PO จะแสดงหลัง 17:00 น. ของวันที่สร้าง · ต้องนัดหมายล่วงหน้าอย่างน้อย 1 วัน · ไม่รับสินค้าวันอาทิตย์และวันหยุด</div>'+
+      (w>0?'<div class="card"><div class="ch"><div class="ct">⚠️ มี '+w+' PO รอนัดหมาย</div><button class="btn btn-g" onclick="go(\'s-book\')">📅 นัดหมายเลย</button></div></div>':'');
+  });
+};
+
+function scard(bg,col,ico,lbl,val,sub){
+  return '<div class="sc"><div class="si" style="background:'+bg+'"><svg viewBox="0 0 24 24" fill="none" stroke="'+col+'" stroke-width="2">'+ico.replace(/<svg[^>]*>/,'').replace('</svg>','')+'</svg></div>'+
+    '<div><div class="sl">'+lbl+'</div><div class="sv" style="color:'+col+'">'+val+'</div><div class="ss">'+sub+'</div></div></div>';
+}
+
+/* ─── SUPPLIER POs ────────────────────────────────────────────── */
+V['s-po']=function(el){
+  ld(el);
+  srv('getPOs',S.token).then(function(r){
+    var ps=r.data||[];
+    if(!ps.length){el.innerHTML='<div class="stitle">รายการ PO</div>'+empty('ยังไม่มี PO','PO จะแสดงหลัง 17:00 น. ของวันที่สร้าง');return;}
+    el.innerHTML='<div class="stitle">รายการ PO ของฉัน ('+ps.length+')</div>'+
+      '<div class="card"><div class="tw"><table>'+
+      '<tr><th>เลข PO</th><th>วันที่</th><th>รายละเอียด</th><th class="tr">มูลค่า (บาท)</th><th>สถานะ</th></tr>'+
+      ps.map(function(p){return'<tr><td><b>'+p.PO_ID+'</b></td><td>'+fdt(p.PO_Date)+'</td><td>'+(p.Description||'-')+'</td><td class="tr gold">'+fn2(p.Amount)+'</td><td>'+badge(p.Status)+'</td></tr>';}).join('')+
+      '</table></div></div>';
+  });
+};
+
+/* ─── SUPPLIER BOOK ───────────────────────────────────────────── */
+V['s-book']=function(el){
+  BOOK={step:1,pos:[],date:'',slot:''};
+  el.innerHTML='<div class="stitle">📅 นัดหมายส่งสินค้า</div>'+
+    '<div class="alert aw">⚠️ ต้องนัดหมายล่วงหน้าอย่างน้อย 1 วัน · ไม่รับสินค้าวันอาทิตย์และวันหยุดนักขัตฤกษ์</div>'+
+    '<div id="bk"></div>';
+  renderBook();
+};
+
+function renderBook(){
+  var el=$('bk');if(!el)return;
+  // Step indicators
+  var steps=['เลือก PO','เลือกคลัง','เลือกวันและเวลา','ยืนยัน'];
+  var stepsHtml='<div style="display:flex;gap:0;margin-bottom:20px;border-radius:var(--r);overflow:hidden;border:1px solid var(--gb)">'+
+    steps.map(function(s,i){
+      var n=i+1;
+      var active=BOOK.step===n;var done=BOOK.step>n;
+      return'<div style="flex:1;padding:9px 4px;text-align:center;font-size:12px;font-weight:'+(active?700:500)+';'+
+        'background:'+(done?'var(--ok)':active?'var(--n6)':'var(--gray)')+';'+
+        'color:'+(done||active?'#fff':'var(--gd)')+'">'+
+        (done?'✓ ':n+'. ')+s+'</div>';
+    }).join('')+'</div>';
+
+  if(BOOK.step===1){
+    el.innerHTML=stepsHtml+'<div class="ld"><div class="spin"></div></div>';
+    srv('getPOs',S.token).then(function(r){
+      var avail=(r.data||[]).filter(function(p){return p.Status==='รอนัดหมาย';});
+      el.innerHTML=stepsHtml+'<div class="card"><div class="ch"><div class="ct">เลือก PO ที่ต้องการส่ง</div></div><div class="cb">'+
+        (!avail.length?'<div class="alert aw">ไม่มี PO ที่รอนัดหมาย</div>':
+          '<div style="display:flex;flex-direction:column;gap:7px;max-height:300px;overflow-y:auto" id="polist">'+
+          avail.map(function(p){return'<div class="poi" onclick="togglePO(\''+p.PO_ID+'\',this)">'+
+            '<input type="checkbox" id="c-'+p.PO_ID+'" onclick="event.stopPropagation()">'+
+            '<div><div style="font-weight:700;color:var(--n7)">'+p.PO_ID+'</div>'+
+            '<div style="font-size:12px;color:var(--gd)">'+fdt(p.PO_Date)+' · '+(p.Description||'-')+' · ฿'+fn2(p.Amount)+'</div></div></div>';}).join('')+
+          '</div><div style="margin-top:12px;text-align:right"><button class="btn btn-p" onclick="bkNext()">เลือกคลังสินค้า →</button></div>')+
+        '</div></div>';
+    });
+
+  }else if(BOOK.step===2){
+    // Warehouse selection — show province names
+    el.innerHTML=stepsHtml+'<div class="card"><div class="ch"><div class="ct">เลือกจังหวัดปลายทาง (คลังสินค้า)</div>'+
+      '<button class="btn btn-o btn-sm" onclick="BOOK.step=1;renderBook()">← กลับ</button></div><div class="cb">'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
+        Object.keys(WH_MAP).map(function(code){
+          var prov=WH_MAP[code];
+          var sel=BOOK.warehouse===code;
+          return'<div style="border:2px solid '+(sel?'var(--n6)':'var(--gb)')+';border-radius:var(--r);padding:18px 16px;cursor:pointer;'+
+            'background:'+(sel?'rgba(27,43,94,.05)':'var(--w)')+';text-align:center;transition:all var(--tr)" '+
+            'onclick="selWH(\''+code+'\',\''+prov+'\')" id="wh-'+code+'">'+
+            '<div style="font-size:28px;margin-bottom:8px">'+(code==='W1'?'🏭':code==='W2'?'🏗️':code==='W3'?'🏬'?code==='W3':'🏪':'🏢')+'</div>'+
+            '<div style="font-size:16px;font-weight:700;color:var(--n7)">'+prov+'</div>'+
+            '<div style="font-size:11px;color:var(--gd);margin-top:3px">คลัง '+code+'</div>'+
+            (sel?'<div style="margin-top:8px;color:var(--n6);font-size:12px;font-weight:600">✓ เลือกแล้ว</div>':'')+
+          '</div>';
+        }).join('')+
+      '</div>'+
+      '<div style="margin-top:16px;text-align:right"><button class="btn btn-p" onclick="bkNext()">เลือกวันและเวลา →</button></div>'+
+      '</div></div>';
+
+  }else if(BOOK.step===3){
+    var mn=fiso(new Date((new Date()).getTime()+86400000));
+    el.innerHTML=stepsHtml+'<div class="card"><div class="ch">'+
+      '<div class="ct">เลือกวันและเวลา — <span style="color:var(--g6)">'+BOOK.warehouseName+' ('+BOOK.warehouse+')</span></div>'+
+      '<button class="btn btn-o btn-sm" onclick="BOOK.step=2;renderBook()">← กลับ</button></div><div class="cb">'+
+      '<div class="fgrp mb14" style="max-width:260px"><label class="flabel req">วันที่ส่งสินค้า</label>'+
+      '<input class="fc" type="date" id="bkd" min="'+mn+'" onchange="loadSlots()"></div>'+
+      '<div id="slarea"></div>'+
+      '<div style="margin-top:14px;text-align:right"><button class="btn btn-p" onclick="bkNext()">ยืนยันการนัดหมาย →</button></div>'+
+      '</div></div>';
+
+  }else{
+    el.innerHTML=stepsHtml+'<div class="card"><div class="ch"><div class="ct">ยืนยันการนัดหมาย</div></div><div class="cb">'+
+      '<div class="hbox mb14">'+
+        '<div class="ir"><span class="il">จังหวัดปลายทาง</span><span class="iv"><b>'+BOOK.warehouseName+'</b> <span style="color:var(--gd)">('+BOOK.warehouse+')</span></span></div>'+
+        '<div class="ir"><span class="il">วันที่ส่งสินค้า</span><span class="iv">'+fdt(BOOK.date)+'</span></div>'+
+        '<div class="ir"><span class="il">เวลา</span><span class="iv"><b class="gold" style="font-size:20px">'+BOOK.slot+' น.</b></span></div>'+
+        '<div class="ir"><span class="il">จำนวน PO</span><span class="iv">'+BOOK.pos.length+' รายการ</span></div>'+
+        '<div class="ir" style="border:none"><span class="il">รหัส PO</span><span class="iv" style="word-break:break-all">'+BOOK.pos.join(', ')+'</span></div>'+
+      '</div>'+
+      '<div class="fgrp mb14"><label class="flabel">หมายเหตุ (ถ้ามี)</label>'+
+      '<textarea class="fc" id="bknote" rows="2" placeholder="ข้อมูลเพิ่มเติม..."></textarea></div>'+
+      '<div style="display:flex;gap:9px;justify-content:flex-end">'+
+        '<button class="btn btn-o" onclick="BOOK.step=3;renderBook()">← กลับ</button>'+
+        '<button class="btn btn-g" onclick="confirmBook()">✅ ยืนยันการนัดหมาย</button>'+
+      '</div></div></div>';
+  }
+}
+
+function selWH(code,name){
+  BOOK.warehouse=code;BOOK.warehouseName=name;
+  Object.keys(WH_MAP).forEach(function(c){
+    var el=document.getElementById('wh-'+c);
+    if(!el)return;
+    el.style.borderColor=c===code?'var(--n6)':'var(--gb)';
+    el.style.background=c===code?'rgba(27,43,94,.05)':'var(--w)';
+  });
+}
+
+function togglePO(id,el){
+  var c=document.getElementById('c-'+id);
+  c.checked=!c.checked;
+  el.classList.toggle('sel',c.checked);
+}
+
+function bkNext(){
+  if(BOOK.step===1){
+    var ch=[].slice.call(document.querySelectorAll('#polist input:checked')).map(function(c){return c.id.replace('c-','');});
+    if(!ch.length){toast('กรุณาเลือก PO อย่างน้อย 1 รายการ','err');return;}
+    BOOK.pos=ch;BOOK.step=2;renderBook();
+  }else if(BOOK.step===2){
+    if(!BOOK.warehouse){toast('กรุณาเลือกจังหวัดปลายทาง','err');return;}
+    BOOK.step=3;renderBook();
+  }else if(BOOK.step===3){
+    var d=$('bkd');if(!d||!d.value){toast('กรุณาเลือกวันที่','err');return;}
+    if(!BOOK.slot){toast('กรุณาเลือกเวลา','err');return;}
+    BOOK.date=d.value;BOOK.step=4;renderBook();
+  }
+}
+
+function loadSlots(){
+  var d=$('bkd').value;if(!d)return;
+  BOOK.slot='';
+  $('slarea').innerHTML='<div class="ld" style="padding:16px"><div class="spin"></div></div>';
+  srv('getTimeSlots',S.token,d,BOOK.warehouse).then(function(r){
+    if(r.error){$('slarea').innerHTML='<div class="alert ae">'+r.error+'</div>';return;}
+    var slots=r.data||[];
+    $('slarea').innerHTML='<div class="flabel" style="margin-bottom:7px">เลือกเวลา — <b style="color:var(--g6)">'+BOOK.warehouseName+'</b> (08:30–15:00 น.)</div>'+
+      '<div class="sg2">'+slots.map(function(s){
+        return'<div class="slot '+(s.available?'':'st')+'" onclick="'+(s.available?'selSlot(\''+s.time+'\',this)':'')+'" title="'+(s.available?'ว่าง':'จองโดย: '+s.bookedBy)+'">'+
+          s.time+'<div class="slot-sub">'+(s.available?'ว่าง':s.bookedBy||'จองแล้ว')+'</div></div>';
+      }).join('')+'</div>';
+  });
+}
+
+function selSlot(t,el){
+  document.querySelectorAll('.slot.ss2').forEach(function(s){s.classList.remove('ss2');});
+  el.classList.add('ss2');BOOK.slot=t;
+}
+
+function confirmBook(){
+  var note=$('bknote')?$('bknote').value:'';
+  srv('createAppointment',S.token,{
+    date:BOOK.date,timeSlot:BOOK.slot,poIds:BOOK.pos,
+    warehouse:BOOK.warehouse,note:note
+  }).then(function(r){
+    if(r.error){toast(r.error,'err');return;}
+    toast('นัดหมายสำเร็จ! '+r.id,'ok');go('s-appt');
+  }).catch(function(){toast('เกิดข้อผิดพลาด','err');});
+}
+
+/* ─── SUPPLIER APPOINTMENTS ──────────────────────────────────── */
+V['s-appt']=function(el){
+  ld(el);
+  srv('getAppointments',S.token,{}).then(function(r){
+    var as=r.data||[];
+    el.innerHTML='<div class="flex fjb fac mb14">'+
+      '<div class="stitle" style="margin:0">การนัดหมายของฉัน</div>'+
+      '<button class="btn btn-g" onclick="go(\'s-book\')">+ นัดหมายใหม่</button></div>'+
+      (!as.length?empty('ยังไม่มีการนัดหมาย','กดปุ่ม "นัดหมายใหม่" เพื่อเริ่มต้น'):
+      '<div class="card"><div class="tw"><table>'+
+      '<tr><th>หมายเลข</th><th>จังหวัด (คลัง)</th><th>วันส่งสินค้า</th><th>เวลา</th><th>รายการ PO</th><th>สถานะ</th><th></th></tr>'+
+      as.map(function(a){
+        var prov=WH_MAP[a.Warehouse]||a.Warehouse||'-';
+        return'<tr><td><b>'+a.Appt_ID+'</b></td>'+
+        '<td><b>'+prov+'</b> <span style="font-size:11px;color:var(--gd)">('+a.Warehouse+')</span></td>'+
+        '<td>'+fdt(a.Appt_Date)+'</td>'+
+        '<td><b class="gold">'+a.Time_Slot+' น.</b></td>'+
+        '<td style="max-width:180px;overflow:hidden;text-overflow:ellipsis">'+a.PO_IDs+'</td>'+
+        '<td>'+badge(a.Status)+'</td>'+
+        '<td>'+(a.Status==='ยืนยัน'?'<button class="btn btn-d btn-xs" onclick="cancelA(\''+a.Appt_ID+'\')">ยกเลิก</button>':'')+'</td></tr>';}).join('')+
+      '</table></div></div>');
+  });
+};
+
+function cancelA(id){
+  if(!confirm('ต้องการยกเลิกการนัดหมายนี้?'))return;
+  srv('cancelAppointment',S.token,id).then(function(r){
+    if(r.error){toast(r.error,'err');return;}
+    toast('ยกเลิกการนัดหมายแล้ว','ok');go('s-appt');
+  });
+}
+
+/* ─── GR CALENDAR ────────────────────────────────────────────── */
+V['gr-cal']=function(el){
+  ld(el);
+  var now=new Date();CAL.y=now.getFullYear();CAL.m=now.getMonth();
+  Promise.all([srv('getHolidays',S.token),srv('getAppointments',S.token,{})]).then(function(rs){
+    CAL.hols=(rs[0].data||[]).map(function(h){return h.date;});
+    CAL._holData=rs[0].data||[];
+    CAL.appts=rs[1].data||[];
+    drawCal(el);
+  });
+};
+
+function drawCal(el){
+  var y=CAL.y,m=CAL.m;
+  var first=new Date(y,m,1).getDay();
+  var days=new Date(y,m+1,0).getDate();
+  var today=fiso();
+  var prefix=y+'-'+pad(m+1);
+  var byD={};
+  CAL.appts.forEach(function(a){
+    var d=String(a.Appt_Date).split('T')[0];
+    if(!byD[d])byD[d]=[];byD[d].push(a);
+  });
+  var cells='';
+  for(var i=0;i<first;i++)cells+='<div class="cc om"></div>';
+  for(var d=1;d<=days;d++){
+    var ds=prefix+'-'+pad(d);
+    var dow=new Date(y,m,d).getDay();
+    var isToday=ds===today,isSun=dow===0,isHol=CAL.hols.includes(ds);
+    var cls='cc'+(isToday?' today':'')+(isSun?' sun':'')+(isHol&&!isSun?' hol':'');
+    var da=byD[ds]||[];
+    var click=(!isSun&&!isHol)?'onclick="dayClick(\''+ds+'\')"':'';
+    cells+='<div class="'+cls+'" '+click+'>'+
+      '<div class="cd">'+d+'</div>'+
+      da.slice(0,3).map(function(a){
+        return'<div class="cap '+(a.Status==='รับสินค้าแล้ว'?'done':a.Status==='ยกเลิก'?'can':'')+'" title="'+a.Supplier_Name+'" onclick="event.stopPropagation();dayClick(\''+ds+'\')">'+a.Time_Slot+' '+a.Supplier_Name+'</div>';
+      }).join('')+
+      (da.length>3?'<div style="font-size:9px;color:var(--g6)">+'+（da.length-3)+'更多</div>':'')+
+      (isHol?'<div class="chol">🎌 วันหยุด</div>':isSun?'<div class="chol">🚫 ปิด</div>':'')+
+    '</div>';
+  }
+  var total=CAL.appts.filter(function(a){return String(a.Appt_Date).startsWith(prefix)&&a.Status!=='ยกเลิก';}).length;
+  el.innerHTML=
+    '<div class="flex fjb fac mb14"><div class="stitle" style="margin:0">ปฏิทินรับสินค้า</div>'+
+    '<div style="background:var(--g1);padding:7px 14px;border-radius:var(--rs);font-size:13px;color:var(--g6);font-weight:600">'+total+' นัดหมายเดือนนี้</div></div>'+
+    '<div class="card"><div class="cb">'+
+      '<div class="flex fjb fac" style="margin-bottom:14px">'+
+        '<button class="btn btn-o btn-sm" onclick="calNav(-1)">◀ เดือนก่อน</button>'+
+        '<div style="font-size:20px;font-weight:700;color:var(--n7)">'+thM(m)+' '+( y+543)+'</div>'+
+        '<button class="btn btn-o btn-sm" onclick="calNav(1)">เดือนหน้า ▶</button>'+
+      '</div>'+
+      '<div class="cg">'+
+        ['อา','จ','อ','พ','พฤ','ศ','ส'].map(function(d,i){return'<div class="cdow" style="'+(i===0?'color:var(--err)':'')+'">'+d+'</div>';}).join('')+
+        cells+
+      '</div>'+
+      '<div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--gd)">'+
+        '<span><span style="display:inline-block;width:9px;height:9px;background:var(--n6);border-radius:2px;margin-right:4px;vertical-align:middle"></span>ยืนยัน</span>'+
+        '<span><span style="display:inline-block;width:9px;height:9px;background:var(--ok);border-radius:2px;margin-right:4px;vertical-align:middle"></span>รับแล้ว</span>'+
+        '<span><span style="display:inline-block;width:9px;height:9px;background:#fff5f5;border:1px solid #ffcdd2;border-radius:2px;margin-right:4px;vertical-align:middle"></span>วันหยุด</span>'+
+      '</div>'+
+    '</div></div>';
+}
+
+function calNav(dir){CAL.m+=dir;if(CAL.m>11){CAL.m=0;CAL.y++;}if(CAL.m<0){CAL.m=11;CAL.y--;}drawCal($('mc'));}
+
+function dayClick(ds){
+  var da=CAL.appts.filter(function(a){return String(a.Appt_Date).split('T')[0]===ds&&a.Status!=='ยกเลิก';});
+  da.sort(function(a,b){return a.Time_Slot.localeCompare(b.Time_Slot);});
+  showModal('📅 '+fdt(ds)+' — '+da.length+' การนัดหมาย',
+    (!da.length?'<div class="alert ai">ไม่มีการนัดหมายวันนี้</div>':
+      '<div style="display:flex;flex-direction:column;gap:9px">'+da.map(function(a){
+        return'<div style="border:1px solid var(--gb);border-radius:var(--rs);padding:13px;cursor:'+(a.Status==='ยืนยัน'?'pointer':'default')+'" onclick="'+(a.Status==='ยืนยัน'?'closeModal();grForm(\''+a.Appt_ID+'\',\''+a.Supplier_Code+'\',\''+a.Supplier_Name+'\',\''+a.Time_Slot+'\',\''+String(a.Appt_Date).split('T')[0]+'\',\''+a.PO_IDs+'\')':'')+'">'+
+          '<div class="flex fjb fac"><div><b class="gold" style="font-size:18px">'+a.Time_Slot+' น.</b> &nbsp;'+a.Supplier_Name+'</div>'+badge(a.Status)+'</div>'+
+          '<div style="font-size:12px;color:var(--gd);margin-top:5px">PO: '+a.PO_IDs+'</div>'+
+          (a.Status==='ยืนยัน'?'<div style="font-size:11px;color:var(--n5);margin-top:4px">คลิกเพื่อกรอก GR →</div>':'')+
+        '</div>';}).join('')+'</div>'),null);
+}
+
+/* ─── GR LIST ────────────────────────────────────────────────── */
+V['gr-list']=function(el){
+  ld(el);
+  srv('getAppointments',S.token,{}).then(function(r){
+    var as=r.data||[];
+    var today=fiso();
+    var tdy=as.filter(function(a){return String(a.Appt_Date).split('T')[0]===today;});
+    el.innerHTML=
+      '<div class="stitle">รายการนัดหมายทั้งหมด</div>'+
+      (tdy.filter(function(a){return a.Status!=='ยกเลิก';}).length?'<div class="alert aw">🔔 วันนี้มี '+tdy.filter(function(a){return a.Status!=='ยกเลิก';}).length+' การนัดหมาย</div>':'')+
+      '<div class="card mb14"><div class="ch"><div class="ct">📅 วันนี้ ('+fdt(today)+')</div></div>'+
+      (!tdy.filter(function(a){return a.Status!=='ยกเลิก';}).length?'<div class="cb"><div class="alert ai">ไม่มีการนัดหมายวันนี้</div></div>':
+      '<div class="tw"><table><tr><th>เวลา</th><th>Supplier</th><th>PO</th><th>สถานะ</th><th></th></tr>'+
+      tdy.filter(function(a){return a.Status!=='ยกเลิก';}).map(function(a){return'<tr>'+
+        '<td><b class="gold">'+a.Time_Slot+' น.</b></td><td>'+a.Supplier_Name+'</td><td>'+a.PO_IDs+'</td>'+
+        '<td>'+badge(a.Status)+'</td>'+
+        '<td>'+(a.Status==='ยืนยัน'?'<button class="btn btn-p btn-sm" onclick="grForm(\''+a.Appt_ID+'\',\''+a.Supplier_Code+'\',\''+a.Supplier_Name+'\',\''+a.Time_Slot+'\',\''+String(a.Appt_Date).split('T')[0]+'\',\''+a.PO_IDs+'\')">บันทึก GR</button>':
+        '<span style="font-size:12px;color:var(--gm)">GR แล้ว ✓</span>')+'</td></tr>';}).join('')+
+      '</table></div>')+
+      '</div>'+
+      '<div class="card"><div class="ch"><div class="ct">📋 ทั้งหมด ('+as.length+')</div></div>'+
+      (!as.length?'<div class="cb">'+empty('ยังไม่มีการนัดหมาย','')+'</div>':
+      '<div class="tw"><table><tr><th>หมายเลข</th><th>วันที่</th><th>เวลา</th><th>Supplier</th><th>PO</th><th>สถานะ</th><th></th></tr>'+
+      as.map(function(a){return'<tr><td>'+a.Appt_ID+'</td><td>'+fdt(a.Appt_Date)+'</td>'+
+        '<td><b class="gold">'+a.Time_Slot+' น.</b></td><td>'+a.Supplier_Name+'</td>'+
+        '<td style="max-width:150px;overflow:hidden;text-overflow:ellipsis">'+a.PO_IDs+'</td>'+
+        '<td>'+badge(a.Status)+'</td>'+
+        '<td style="display:flex;gap:4px">'+(a.Status==='ยืนยัน'?'<button class="btn btn-p btn-xs" onclick="grForm(\''+a.Appt_ID+'\',\''+a.Supplier_Code+'\',\''+a.Supplier_Name+'\',\''+a.Time_Slot+'\',\''+String(a.Appt_Date).split('T')[0]+'\',\''+a.PO_IDs+'\')">GR</button>':'')+
+        (S.role==='admin'&&a.Status==='ยืนยัน'?'<button class="btn btn-d btn-xs" onclick="cancelA(\''+a.Appt_ID+'\')">ยกเลิก</button>':'')+
+        '</td></tr>';}).join('')+'</table></div>')+
+      '</div>';
+  });
+};
+
+/* ─── GR FORM ────────────────────────────────────────────────── */
+function grForm(aid,sc,sn,ts,date,poIds){
+  srv('getGRByAppt',S.token,aid).then(function(ex){
+    if(ex.data){
+      var d=ex.data;
+      showModal('📋 บันทึก GR — '+sn,
+        '<div class="alert as">✅ บันทึก GR เรียบร้อยแล้ว ('+d.GR_ID+')</div>'+
+        '<div class="hbox">'+
+          row('Supplier',sn)+row('วันที่',fdt(date))+row('เวลานัดหมาย',ts+' น.')+
+          row('คนขับ',d.Driver_FirstName+' '+d.Driver_LastName)+
+          row('เบอร์โทร',d.Driver_Phone)+row('เลขบัตร',d.Driver_ID_Card)+
+          row('ค่าพาเลท','฿'+d.Pallet_Price+' × '+d.Pallet_Count+' ใบ = ฿'+fn2(d.Pallet_Total))+
+          row('ค่าลงสินค้า','฿'+fn2(d.Unload_Fee))+row('ค่าฟิล์ม','฿'+fn2(d.Film_Fee))+
+          row('รวมค่าใช้จ่าย','<b class="gold" style="font-size:16px">฿'+fn2(d.Total_Cost)+'</b>')+
+          row('ผู้รับสินค้า',d.Receiver)+row('คลังสินค้า',d.Warehouse)+
+          row('เวลาเริ่ม',d.Start_Time)+row('เวลาเสร็จ',d.End_Time||'-')+
+        '</div>',null);return;
+    }
+    Promise.all([srv('getPalettePrices',S.token),srv('getCustomColumns',S.token)]).then(function(rs){
+      var pals=rs[0].data||[];var cols=rs[1].data||[];
+      showModal('📝 บันทึกรับสินค้า — '+sn,
+        '<div class="hbox mb14" style="font-size:13px">📅 '+fdt(date)+' &nbsp;·&nbsp; <b class="gold">🕐 '+ts+' น.</b> &nbsp;·&nbsp; 📄 '+poIds+'</div>'+
+        '<div class="fg">'+
+          fgrp('ชื่อคนขับ','gr-fn','text','','req')+
+          fgrp('นามสกุล','gr-ln','text','','req')+
+          fgrp('เบอร์โทร','gr-ph','tel','','req')+
+          fgrp('เลขบัตรประชาชน','gr-id','text','','req')+
+        '</div>'+
+        '<hr class="divider">'+
+        '<div class="fg">'+
+          '<div class="fgrp"><label class="flabel req">ค่าพาเลท (บาท/ใบ)</label>'+
+            '<select class="fc" id="gr-pp" onchange="calcGR()">'+
+              '<option value="">-- เลือกราคา --</option>'+
+              pals.map(function(p){return'<option value="'+p.price+'">'+p.label+'</option>';}).join('')+
+              '<option value="custom">กำหนดเอง...</option>'+
+            '</select></div>'+
+          fgrp('จำนวนพาเลท','gr-pc','number','0','')+
+          fgrp('ค่าลงสินค้า (บาท)','gr-uf','number','0','')+
+          fgrp('ค่าฟิล์ม (บาท)','gr-ff','number','0','')+
+        '</div>'+
+        '<div class="hbox mb14" style="text-align:right">'+
+          '<span style="font-size:13px;color:var(--gd)">รวมค่าใช้จ่าย: </span>'+
+          '<span class="gold" style="font-size:24px;font-weight:800" id="gr-tot">฿0</span>'+
+        '</div>'+
+        '<div class="fg">'+
+          fgrp('ผู้รับสินค้า','gr-rcv','text','','req')+
+          '<div class="fgrp"><label class="flabel">คลังสินค้า</label>'+
+            '<select class="fc" id="gr-wh">'+
+              '<option value="W4">W4 - นครปฐม</option><option value="W1">W1 - สมุทรสงคราม</option>'+
+              '<option value="W2">W2 - สุพรรณบุรี</option><option value="W3">W3 - ราชบุรี</option>'+
+            '</select></div>'+
+          fgrp('เวลาเริ่มรับสินค้า','gr-st','time',now5(),'')+
+          fgrp('เวลาเสร็จ','gr-et','time','','')+
+        '</div>'+
+        (cols.length?'<hr class="divider"><div style="font-weight:600;color:var(--n7);margin-bottom:10px">ข้อมูลเพิ่มเติม</div>'+
+          '<div class="fg">'+cols.map(function(c){
+            return'<div class="fgrp"><label class="flabel '+(c.Required?'req':'')+'">'+c.Column_Name+'</label>'+
+              (c.Column_Type==='select'?'<select class="fc" id="gc-'+c.Column_ID+'"><option value="">-- เลือก --</option>'+c.Options.split(',').map(function(o){return'<option>'+o.trim()+'</option>';}).join('')+'</select>':
+              '<input class="fc" id="gc-'+c.Column_ID+'" type="'+(c.Column_Type==='number'?'number':'text')+'"></div>');
+          }).join('')+'</div>':'')+'<div class="fgrp"><label class="flabel">หมายเหตุ</label><textarea class="fc" id="gr-nt" rows="2"></textarea></div>',
+        async function(){
+          var pp=$('gr-pp').value;
+          if(pp==='custom'){pp=prompt('กรอกราคาพาเลท (บาท):');if(!pp)return;}
+          if(!$('gr-fn').value||!$('gr-ln').value||!$('gr-ph').value||!$('gr-id').value){
+            toast('กรุณากรอกข้อมูลคนขับให้ครบ','err');return;
+          }
+          var custom={};
+          cols.forEach(function(c){var el=document.getElementById('gc-'+c.Column_ID);custom[c.Column_ID]=el?el.value:'';});
+          var r=await srv('createGRRecord',S.token,{
+            apptId:aid,supplierCode:sc,supplierName:sn,poIds:poIds,
+            driverFirstName:$('gr-fn').value,driverLastName:$('gr-ln').value,
+            driverPhone:$('gr-ph').value,driverIdCard:$('gr-id').value,
+            palletPrice:Number(pp)||0,palletCount:Number($('gr-pc').value||0),
+            unloadFee:Number($('gr-uf').value||0),filmFee:Number($('gr-ff').value||0),
+            receiver:$('gr-rcv').value,warehouse:$('gr-wh').value,
+            startTime:$('gr-st').value,endTime:$('gr-et').value,
+            notes:$('gr-nt').value,custom:custom
+          });
+          if(r.error){toast(r.error,'err');return;}
+          closeModal();toast('บันทึก GR สำเร็จ! รหัส: '+r.id,'ok');go('gr-list');
+        },'บันทึก GR ✅','mo-lg');
+      // bind calc
+      setTimeout(function(){
+        ['gr-pc','gr-uf','gr-ff'].forEach(function(id){var el=$(id);if(el)el.oninput=calcGR;});
+      },100);
+    });
+  });
+}
+
+function row(l,v){return'<div class="ir"><span class="il">'+l+'</span><span class="iv">'+v+'</span></div>';}
+function fgrp(lbl,id,type,ph,cls){
+  return'<div class="fgrp"><label class="flabel '+(cls||'')+'">'+lbl+'</label>'+
+    '<input class="fc" id="'+id+'" type="'+type+'" placeholder="'+ph+'"></div>';
+}
+function calcGR(){
+  var pp=Number($('gr-pp')?$('gr-pp').value:0)||0;
+  var pc=Number($('gr-pc')?$('gr-pc').value:0)||0;
+  var uf=Number($('gr-uf')?$('gr-uf').value:0)||0;
+  var ff=Number($('gr-ff')?$('gr-ff').value:0)||0;
+  var el=$('gr-tot');if(el)el.textContent='฿'+fn2(pp*pc+uf+ff);
+}
+
+/* ─── GR RECORDS ─────────────────────────────────────────────── */
+V['gr-rec']=function(el){
+  ld(el);
+  srv('getGRRecords',S.token).then(function(r){
+    var recs=r.data||[];
+    el.innerHTML='<div class="stitle">บันทึก GR ทั้งหมด ('+recs.length+')</div>'+
+      (!recs.length?empty('ยังไม่มีบันทึก GR','บันทึก GR จะแสดงเมื่อมีการรับสินค้า'):
+      '<div class="card"><div class="tw"><table>'+
+      '<tr><th>รหัส GR</th><th>Supplier</th><th>PO</th><th>คนขับ</th><th>พาเลท</th><th class="tr">ค่าใช้จ่าย</th><th>ผู้รับ</th><th>คลัง</th><th>เวลา</th></tr>'+
+      recs.map(function(g){return'<tr>'+
+        '<td><b>'+g.GR_ID+'</b></td><td>'+g.Supplier_Name+'</td>'+
+        '<td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;font-size:12px">'+g.PO_IDs+'</td>'+
+        '<td>'+g.Driver_FirstName+' '+g.Driver_LastName+'</td>'+
+        '<td>'+g.Pallet_Count+' ใบ × ฿'+g.Pallet_Price+'</td>'+
+        '<td class="tr gold">฿'+fn2(g.Total_Cost)+'</td>'+
+        '<td>'+g.Receiver+'</td><td>'+g.Warehouse+'</td>'+
+        '<td style="white-space:nowrap">'+g.Start_Time+(g.End_Time?'–'+g.End_Time:'')+'</td></tr>';}).join('')+
+      '</table></div></div>');
+  });
+};
+
+/* ─── ADMIN DASHBOARD ────────────────────────────────────────── */
+V['a-dash']=function(el){
+  ld(el);
+  srv('getDashboardStats',S.token).then(function(r){
+    el.innerHTML='<div class="stitle">แดชบอร์ดภาพรวม</div>'+
+      '<div class="sg">'+
+        '<div class="sc"><div class="si" style="background:var(--g1)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--g5)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><div class="sl">นัดหมายวันนี้</div><div class="sv">'+r.todayAppts+'</div><div class="ss">'+fdt(r.today)+'</div></div></div>'+
+        '<div class="sc"><div class="si" style="background:var(--warnb)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><div class="sl">รอรับสินค้า</div><div class="sv" style="color:var(--warn)">'+r.pendingAppts+'</div><div class="ss">การนัดหมาย</div></div></div>'+
+        '<div class="sc"><div class="si" style="background:var(--okb)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div><div class="sl">นัดหมายเดือนนี้</div><div class="sv" style="color:var(--ok)">'+r.thisMonthAppts+'</div><div class="ss">รายการ</div></div></div>'+
+        '<div class="sc"><div class="si" style="background:rgba(27,43,94,.08)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--n6)" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="sl">PO รอนัดหมาย</div><div class="sv">'+r.pendingPOs+'</div><div class="ss">รายการ</div></div></div>'+
+      '</div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px">'+
+        qcard('📅','ปฏิทินรับสินค้า','ดูตารางนัดหมายรายเดือน','gr-cal')+
+        qcard('📝','สร้าง PO','สร้างใบสั่งซื้อใหม่','a-po')+
+        qcard('🏪','จัดการ Supplier','เพิ่ม/แก้ไขข้อมูล Supplier','a-sup')+
+      '</div>';
+  });
+};
+
+function qcard(ico,t,sub,v){
+  return'<div class="card" style="cursor:pointer" onclick="go(\''+v+'\')"><div class="cb" style="display:flex;align-items:center;gap:13px">'+
+    '<div style="font-size:34px">'+ico+'</div><div>'+
+    '<div style="font-weight:700;color:var(--n7)">'+t+'</div>'+
+    '<div style="font-size:12px;color:var(--gd)">'+sub+'</div></div></div></div>';
+}
+
+/* ─── ADMIN CREATE PO ─────────────────────────────────────────── */
+V['a-po']=function(el){
+  ld(el);
+  srv('getSuppliers',S.token).then(function(r){
+    var sups=(r.data||[]).filter(function(s){return s.Active==='TRUE';});
+    el.innerHTML='<div class="stitle">สร้าง PO ใหม่</div>'+
+      '<div class="card" style="max-width:660px"><div class="cb">'+
+        '<div class="fg">'+
+          '<div class="fgrp ff"><label class="flabel req">Supplier</label>'+
+            '<select class="fc" id="po-sup">'+
+              '<option value="">-- เลือก Supplier --</option>'+
+              sups.map(function(s){return'<option value="'+s.Supplier_Code+'" data-n="'+s.Supplier_Name+'">'+s.Supplier_Code+' – '+s.Supplier_Name+'</option>';}).join('')+
+            '</select></div>'+
+          '<div class="fgrp"><label class="flabel req">วันที่สร้าง PO</label><input class="fc" type="date" id="po-dt" value="'+fiso()+'"></div>'+
+          '<div class="fgrp"><label class="flabel">มูลค่า (บาท)</label><input class="fc" type="number" id="po-am" placeholder="0" min="0"></div>'+
+          '<div class="fgrp ff"><label class="flabel">รายละเอียดสินค้า</label><textarea class="fc" id="po-ds" rows="3" placeholder="ระบุรายละเอียด..."></textarea></div>'+
+        '</div>'+
+        '<div style="margin-top:16px;display:flex;justify-content:flex-end;gap:9px">'+
+          '<button class="btn btn-o" onclick="go(\'a-dash\')">ยกเลิก</button>'+
+          '<button class="btn btn-g" onclick="submitPO()">✅ สร้าง PO</button>'+
+        '</div>'+
+      '</div></div>';
+  });
+};
+
+function submitPO(){
+  var sel=$('po-sup');if(!sel.value){toast('กรุณาเลือก Supplier','err');return;}
+  var name=sel.options[sel.selectedIndex].dataset.n;
+  srv('createPO',S.token,{supplierCode:sel.value,supplierName:name,poDate:$('po-dt').value,description:$('po-ds').value,amount:$('po-am').value||0})
+    .then(function(r){if(r.error){toast(r.error,'err');return;}toast('สร้าง PO สำเร็จ! '+r.id,'ok');go('a-dash');});
+}
+
+/* ─── ADMIN SUPPLIERS ─────────────────────────────────────────── */
+V['a-sup']=function(el){
+  ld(el);
+  srv('getSuppliers',S.token).then(function(r){
+    var sups=r.data||[];
+    el.innerHTML='<div class="flex fjb fac mb14">'+
+      '<div class="stitle" style="margin:0">จัดการ Supplier ('+sups.length+')</div>'+
+      '<button class="btn btn-g" onclick="addSup()">+ เพิ่ม Supplier</button></div>'+
+      '<div class="card"><div class="tw"><table>'+
+      '<tr><th>รหัส</th><th>ชื่อบริษัท</th><th>ผู้ติดต่อ</th><th>โทร</th><th>อีเมล</th><th>สถานะ</th></tr>'+
+      (!sups.length?'<tr><td colspan="6" class="tc" style="padding:40px;color:var(--gm)">ยังไม่มีข้อมูล Supplier</td></tr>':
+      sups.map(function(s){return'<tr>'+
+        '<td><b>'+s.Supplier_Code+'</b></td><td>'+s.Supplier_Name+'</td>'+
+        '<td>'+(s.Contact_Person||'-')+'</td><td>'+(s.Phone||'-')+'</td><td>'+(s.Email||'-')+'</td>'+
+        '<td>'+(s.Active==='TRUE'?'<span class="badge bs">ใช้งาน</span>':'<span class="badge bd">ปิดใช้</span>')+'</td></tr>';}).join(''))+
+      '</table></div></div>';
+  });
+};
+
+function addSup(){
+  showModal('➕ เพิ่ม Supplier ใหม่',
+    '<div class="fg">'+
+      fgrp('รหัส Supplier','ss-cd','text','SUP001','req')+
+      fgrp('ชื่อบริษัท','ss-nm','text','','req')+
+      fgrp('ผู้ติดต่อ','ss-ct','text','','')+
+      fgrp('เบอร์โทร','ss-ph','tel','','')+
+      '<div class="fgrp ff">'+fgrp('อีเมล','ss-em','email','','').replace('class="fgrp"','')+'</div>'+
+      fgrp('รหัสผ่าน (สำหรับเข้าระบบ)','ss-pw','password','','req')+
+    '</div>',
+    function(){
+      if(!$('ss-cd').value||!$('ss-nm').value||!$('ss-pw').value){toast('กรุณากรอกข้อมูลให้ครบ','err');return;}
+      srv('createSupplier',S.token,{code:$('ss-cd').value,name:$('ss-nm').value,
+        contactPerson:$('ss-ct').value,phone:$('ss-ph').value,email:$('ss-em').value,password:$('ss-pw').value})
+        .then(function(r){if(r.error){toast(r.error,'err');return;}closeModal();toast('เพิ่ม Supplier สำเร็จ','ok');go('a-sup');});
+    });
+}
+
+/* ─── ADMIN USERS ─────────────────────────────────────────────── */
+V['a-user']=function(el){
+  ld(el);
+  srv('getUsers',S.token).then(function(r){
+    var us=r.data||[];
+    el.innerHTML='<div class="flex fjb fac mb14">'+
+      '<div class="stitle" style="margin:0">จัดการผู้ใช้งาน</div>'+
+      '<button class="btn btn-g" onclick="addUser()">+ เพิ่มผู้ใช้</button></div>'+
+      '<div class="card"><div class="tw"><table>'+
+      '<tr><th>Username</th><th>ชื่อ</th><th>บทบาท</th><th>อีเมล</th><th>สถานะ</th></tr>'+
+      us.map(function(u){return'<tr>'+
+        '<td><b>'+u.Username+'</b></td><td>'+u.Name+'</td>'+
+        '<td>'+(u.Role==='admin'?'<span class="badge bg">Admin</span>':'<span class="badge bn">GR Team</span>')+'</td>'+
+        '<td>'+(u.Email||'-')+'</td>'+
+        '<td>'+(u.Active==='TRUE'?'<span class="badge bs">ใช้งาน</span>':'<span class="badge bd">ปิดใช้</span>')+'</td></tr>';}).join('')+
+      '</table></div></div>';
+  });
+};
+
+function addUser(){
+  showModal('➕ เพิ่มผู้ใช้งาน',
+    '<div class="fg">'+
+      fgrp('Username','au-un','text','','req')+
+      fgrp('รหัสผ่าน','au-pw','password','','req')+
+      '<div class="fgrp"><label class="flabel req">บทบาท</label>'+
+        '<select class="fc" id="au-rl">'+
+          '<option value="gr">GR Team</option><option value="admin">Admin</option>'+
+        '</select></div>'+
+      fgrp('ชื่อ-นามสกุล','au-nm','text','','req')+
+      fgrp('อีเมล','au-em','email','','')+
+    '</div>',
+    function(){
+      if(!$('au-un').value||!$('au-pw').value||!$('au-nm').value){toast('กรุณากรอกข้อมูลให้ครบ','err');return;}
+      srv('createUser',S.token,{username:$('au-un').value,password:$('au-pw').value,
+        role:$('au-rl').value,name:$('au-nm').value,email:$('au-em').value})
+        .then(function(r){if(r.error){toast(r.error,'err');return;}closeModal();toast('เพิ่มผู้ใช้สำเร็จ','ok');go('a-user');});
+    });
+}
+
+/* ─── ADMIN HOLIDAYS ──────────────────────────────────────────── */
+V['a-hol']=function(el){
+  ld(el);
+  Promise.all([srv('getHolidays',S.token),srv('getThaiHolidaySuggestions')]).then(function(rs){
+    var hols=rs[0].data||[];
+    var sugg=(rs[1].data||[]).filter(function(s){return!hols.find(function(h){return h.date===s.date;});});
+    el.innerHTML=
+      '<div class="flex fjb fac mb14"><div class="stitle" style="margin:0">จัดการวันหยุด</div>'+
+        '<button class="btn btn-g" onclick="addHol()">+ เพิ่มวันหยุด</button></div>'+
+      (sugg.length?'<div class="card mb14"><div class="ch"><div class="ct">💡 วันหยุดไทยแนะนำ (คลิกเพื่อเพิ่ม)</div></div><div class="cb">'+
+        '<div class="chip-grid">'+sugg.map(function(s){return'<div class="chip" id="ch-'+s.date+'" onclick="qAddHol(\''+s.date+'\',\''+s.description+'\',this)">'+fdt(s.date)+' '+s.description+'</div>';}).join('')+'</div></div></div>':'')+
+      '<div class="card"><div class="ch"><div class="ct">วันหยุดที่กำหนด ('+hols.length+' วัน)</div></div>'+
+      '<div class="tw"><table>'+
+      '<tr><th>วันที่</th><th>รายละเอียด</th><th>ประเภท</th><th></th></tr>'+
+      (!hols.length?'<tr><td colspan="4" class="tc" style="padding:30px;color:var(--gm)">ยังไม่มีวันหยุด</td></tr>':
+      hols.map(function(h){return'<tr><td>'+fdt(h.date)+'</td><td>'+h.description+'</td>'+
+        '<td>'+(h.type==='thai'?'<span class="badge bn">วันหยุดไทย</span>':'<span class="badge bg">กำหนดเอง</span>')+'</td>'+
+        '<td><button class="btn btn-d btn-xs" onclick="delHol(\''+h.date+'\')">ลบ</button></td></tr>';}).join(''))+
+      '</table></div></div>';
+  });
+};
+
+function qAddHol(date,desc,el){
+  el.className='chip added';el.textContent='✓ '+desc;el.onclick=null;
+  srv('addHoliday',S.token,date,desc).then(function(r){
+    if(r.error){toast(r.error,'err');return;}
+    toast('เพิ่มวันหยุด: '+desc,'ok');
+    setTimeout(function(){go('a-hol');},500);
+  });
+}
+function addHol(){
+  showModal('➕ เพิ่มวันหยุด',
+    '<div class="fg">'+fgrp('วันที่','hd','date','','req')+fgrp('รายละเอียด','hn','text','ชื่อวันหยุด','req')+'</div>',
+    function(){
+      if(!$('hd').value||!$('hn').value){toast('กรุณากรอกข้อมูล','err');return;}
+      srv('addHoliday',S.token,$('hd').value,$('hn').value).then(function(r){
+        if(r.error){toast(r.error,'err');return;}closeModal();toast('เพิ่มวันหยุดสำเร็จ','ok');go('a-hol');
+      });
+    });
+}
+function delHol(date){
+  if(!confirm('ลบวันหยุด '+fdt(date)+'?'))return;
+  srv('deleteHoliday',S.token,date).then(function(r){
+    if(r.error){toast(r.error,'err');return;}toast('ลบวันหยุดสำเร็จ','ok');go('a-hol');
+  });
+}
+
+/* ─── ADMIN PALETTE ───────────────────────────────────────────── */
+V['a-pal']=function(el){
+  ld(el);
+  srv('getPalettePrices',S.token).then(function(r){
+    var ps=r.data||[];
+    el.innerHTML='<div class="flex fjb fac mb14"><div class="stitle" style="margin:0">ราคาพาเลท</div>'+
+      '<button class="btn btn-g" onclick="addPal()">+ เพิ่มราคา</button></div>'+
+      '<div class="card" style="max-width:480px"><div class="tw"><table>'+
+      '<tr><th>ราคา (บาท)</th><th>รายละเอียด</th><th></th></tr>'+
+      (!ps.length?'<tr><td colspan="3" class="tc" style="padding:30px;color:var(--gm)">ยังไม่มีข้อมูล</td></tr>':
+      ps.map(function(p){return'<tr><td><b class="gold">฿'+p.price+'</b></td><td>'+p.label+'</td>'+
+        '<td><button class="btn btn-d btn-xs" onclick="delPal('+p._row+')">ลบ</button></td></tr>';}).join(''))+
+      '</table></div></div>';
+  });
+};
+function addPal(){
+  showModal('➕ เพิ่มราคาพาเลท',
+    '<div class="fg">'+fgrp('ราคา (บาท)','pl-p','number','','req')+fgrp('รายละเอียด','pl-l','text','เช่น พาเลท 100 บาท','')+'</div>',
+    function(){
+      if(!$('pl-p').value){toast('กรุณากรอกราคา','err');return;}
+      var lbl=$('pl-l').value||'พาเลท '+$('pl-p').value+' บาท';
+      srv('addPalettePrice',S.token,$('pl-p').value,lbl).then(function(r){
+        if(r.error){toast(r.error,'err');return;}closeModal();toast('เพิ่มราคาสำเร็จ','ok');go('a-pal');
+      });
+    });
+}
+function delPal(row){
+  if(!confirm('ลบราคานี้?'))return;
+  srv('deletePalettePrice',S.token,row).then(function(r){
+    if(r.error){toast(r.error,'err');return;}toast('ลบสำเร็จ','ok');go('a-pal');
+  });
+}
+
+/* ─── ADMIN COLUMNS ───────────────────────────────────────────── */
+V['a-col']=function(el){
+  ld(el);
+  srv('getCustomColumns',S.token).then(function(r){
+    var cols=r.data||[];
+    el.innerHTML='<div class="flex fjb fac mb14"><div class="stitle" style="margin:0">คอลัมน์เพิ่มเติม (GR Form)</div>'+
+      '<button class="btn btn-g" onclick="addCol()">+ เพิ่มคอลัมน์</button></div>'+
+      '<div class="alert ai mb14">💡 คอลัมน์จะแสดงในฟอร์ม GR และบันทึกลง Google Sheets อัตโนมัติ</div>'+
+      '<div class="card"><div class="tw"><table>'+
+      '<tr><th>#</th><th>ชื่อคอลัมน์</th><th>ประเภท</th><th>ตัวเลือก</th><th>บังคับ</th><th></th></tr>'+
+      (!cols.length?'<tr><td colspan="6" class="tc" style="padding:40px;color:var(--gm)">ยังไม่มีคอลัมน์เพิ่มเติม</td></tr>':
+      cols.map(function(c,i){return'<tr><td>'+(i+1)+'</td><td><b>'+c.Column_Name+'</b></td>'+
+        '<td>'+({text:'ข้อความ',number:'ตัวเลข',select:'เลือกรายการ',date:'วันที่'}[c.Column_Type]||c.Column_Type)+'</td>'+
+        '<td style="font-size:12px">'+(c.Options||'-')+'</td>'+
+        '<td>'+(c.Required?'<span class="badge bd">บังคับ</span>':'<span class="badge bn">ไม่บังคับ</span>')+'</td>'+
+        '<td><button class="btn btn-d btn-xs" onclick="delCol('+c._row+')">ลบ</button></td></tr>';}).join(''))+
+      '</table></div></div>';
+  });
+};
+
+function addCol(){
+  showModal('➕ เพิ่มคอลัมน์เพิ่มเติม',
+    '<div class="fg">'+
+      fgrp('ชื่อคอลัมน์','cl-nm','text','เช่น เลข Lot','req')+
+      '<div class="fgrp"><label class="flabel req">ประเภทข้อมูล</label>'+
+        '<select class="fc" id="cl-tp" onchange="toggleOpts()">'+
+          '<option value="text">ข้อความ</option><option value="number">ตัวเลข</option>'+
+          '<option value="select">เลือกรายการ</option><option value="date">วันที่</option>'+
+        '</select></div>'+
+      '<div class="fgrp ff" id="cl-ow" style="display:none">'+
+        '<label class="flabel">ตัวเลือก (คั่นด้วย comma)</label>'+
+        '<input class="fc" id="cl-op" placeholder="ตัวเลือก 1, ตัวเลือก 2, ..."></div>'+
+      '<div class="fgrp ff"><label style="display:flex;align-items:center;gap:8px;cursor:pointer">'+
+        '<input type="checkbox" id="cl-rq"><span class="flabel" style="margin:0">บังคับกรอก</span></label></div>'+
+    '</div>',
+    function(){
+      if(!$('cl-nm').value){toast('กรุณากรอกชื่อคอลัมน์','err');return;}
+      srv('addCustomColumn',S.token,{name:$('cl-nm').value,type:$('cl-tp').value,
+        options:$('cl-op')?$('cl-op').value:'',required:$('cl-rq').checked})
+        .then(function(r){if(r.error){toast(r.error,'err');return;}closeModal();toast('เพิ่มคอลัมน์สำเร็จ','ok');go('a-col');});
+    });
+}
+function toggleOpts(){$('cl-ow').style.display=$('cl-tp').value==='select'?'block':'none';}
+function delCol(row){
+  if(!confirm('ลบคอลัมน์นี้?'))return;
+  srv('deleteCustomColumn',S.token,row).then(function(r){
+    if(r.error){toast(r.error,'err');return;}toast('ลบสำเร็จ','ok');go('a-col');
+  });
+}
+</script>
+</body>
+</html>
