@@ -1,0 +1,6 @@
+node_modules/
+.env
+*.log
+
+# clasp credentials (ห้าม commit ขึ้น GitHub เด็ดขาด)
+.clasprc.json

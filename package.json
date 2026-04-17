@@ -1,0 +1,14 @@
+{
+  "name": "gr-management",
+  "version": "1.0.0",
+  "description": "GR Management System - FMCG Distribution",
+  "scripts": {
+    "push": "clasp push",
+    "pull": "clasp pull",
+    "open": "clasp open",
+    "deploy": "clasp deploy"
+  },
+  "devDependencies": {
+    "@google/clasp": "^2.4.2"
+  }
+}
